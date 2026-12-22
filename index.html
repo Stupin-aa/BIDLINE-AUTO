@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIDLINE AUTO — калькулятор импорта авто из Японии, Китая и Кореи</title>
+    <meta name="description" content="BIDLINE AUTO — расчёт полной стоимости импорта автомобиля из Японии, Китая и Кореи. Тел. +7 (924) 923-23-23.">
+
+    <!-- Превью ссылки в Telegram и MAX. Замените ВАШ_ДОМЕН на адрес вашего сайта
+         (например, логин.github.io) — картинка должна открываться по полной ссылке. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BIDLINE AUTO">
+    <meta property="og:title" content="BIDLINE AUTO — калькулятор импорта авто из Японии, Китая и Кореи">
+    <meta property="og:description" content="Расчёт полной стоимости авто: таможня, утильсбор, логистика. Без скрытых комиссий и сюрпризов на таможне.">
+    <meta property="og:image" content="https://ВАШ_ДОМЕН/images/og-cover.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" type="image/png" sizes="32x32" href="images/favicon.png">
+    <link rel="apple-touch-icon" href="images/avatar.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #04121f;
+            --bg-mid: #072338;
+            --neon: #38b6ff;
+            --neon-strong: #5fd0ff;
+            --silver: #cfd8e3;
+            --silver-bright: #eef4fa;
+            --text: #d6e6f5;
+            --text-dim: #8fb0cc;
+            --border: rgba(95, 208, 255, 0.22);
+            --border-strong: rgba(95, 208, 255, 0.5);
+        }
+        * { box-sizing: border-box; font-family: 'Montserrat', 'Segoe UI', Roboto, system-ui, sans-serif; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0; min-height: 100vh; color: var(--text);
+            background:
+                radial-gradient(1200px 600px at 50% -10%, rgba(56, 182, 255, 0.16), transparent 60%),
+                radial-gradient(900px 500px at 100% 100%, rgba(56, 182, 255, 0.08), transparent 55%),
+                linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 55%, #03101b 100%);
+            background-attachment: fixed;
+            display: flex; flex-direction: column; align-items: center;
+            padding: 24px 16px 0; overflow-x: hidden;
+        }
+        body::before {
+            content: ""; position: fixed; inset: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(56, 182, 255, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(56, 182, 255, 0.05) 1px, transparent 1px);
+            background-size: 48px 48px;
+            mask-image: radial-gradient(circle at 50% 30%, rgba(0,0,0,0.9), transparent 75%);
+            -webkit-mask-image: radial-gradient(circle at 50% 30%, rgba(0,0,0,0.9), transparent 75%);
+            z-index: 0;
+        }
+        .wrap { width: 100%; max-width: 1080px; position: relative; z-index: 1; }
+
+        /* ШАПКА */
+        .brand { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 6px 4px 20px; }
+        .brand-left { display: flex; align-items: center; gap: 14px; }
+        .brand-mark {
+            width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center;
+            background: linear-gradient(145deg, #0b3554, #06233a);
+            border: 1px solid var(--border);
+            box-shadow: 0 0 24px rgba(56, 182, 255, 0.35), inset 0 0 18px rgba(56, 182, 255, 0.15);
+        }
+        .brand-mark svg { width: 34px; height: 34px; filter: drop-shadow(0 0 8px rgba(95, 208, 255, 0.8)); }
+        .brand-text { display: flex; flex-direction: column; line-height: 1.05; }
+        .brand-name {
+            font-size: 26px; font-weight: 900; letter-spacing: 1.6px;
+            background: linear-gradient(180deg, #ffffff 0%, #cfd8e3 45%, #8fa4ba 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            text-transform: uppercase;
+        }
+        .brand-name span {
+            background: linear-gradient(180deg, #9fe0ff 0%, #38b6ff 60%, #1a7fc4 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .brand-sub { font-size: 11px; letter-spacing: 3.4px; text-transform: uppercase; color: var(--text-dim); margin-top: 6px; }
+        .phone-pill {
+            display: inline-flex; align-items: center; gap: 10px; padding: 12px 20px;
+            border-radius: 999px; text-decoration: none; color: var(--silver-bright);
+            font-weight: 700; font-size: 16px;
+            background: linear-gradient(180deg, rgba(56, 182, 255, 0.18), rgba(56, 182, 255, 0.06));
+            border: 1px solid var(--border-strong);
+            box-shadow: 0 0 22px rgba(56, 182, 255, 0.22);
+            transition: 0.25s; white-space: nowrap;
+        }
+        .phone-pill:hover { box-shadow: 0 0 32px rgba(56, 182, 255, 0.5); transform: translateY(-1px); }
+        .phone-pill svg { width: 18px; height: 18px; fill: var(--neon-strong); }
+
+        /* HERO */
+        .hero { text-align: center; padding: 10px 10px 26px; }
+        .hero h1 {
+            margin: 0 0 12px; font-size: clamp(24px, 3.4vw, 36px); font-weight: 900;
+            letter-spacing: -0.3px; line-height: 1.15;
+            background: linear-gradient(180deg, #ffffff 0%, #d7e2ee 50%, #93a9c0 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .hero h1 em {
+            font-style: normal;
+            background: linear-gradient(180deg, #a8e4ff 0%, #38b6ff 70%, #1d86cc 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .hero p { margin: 0 auto; max-width: 780px; font-size: 15px; line-height: 1.6; color: var(--text-dim); }
+        .hero-tags { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+        .tag {
+            font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase;
+            padding: 8px 14px; border-radius: 999px; color: var(--neon-strong);
+            background: rgba(56, 182, 255, 0.08); border: 1px solid var(--border);
+        }
+
+        /* КАРТОЧКА */
+        .calculator {
+            background: linear-gradient(180deg, rgba(10, 43, 69, 0.92) 0%, rgba(6, 30, 48, 0.94) 100%);
+            border-radius: 28px; border: 1px solid var(--border);
+            box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8), 0 0 60px rgba(56, 182, 255, 0.08);
+            padding: 28px 30px 32px; position: relative; overflow: hidden;
+        }
+        .calculator::before {
+            content: ""; position: absolute; top: -1px; left: 10%; right: 10%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--neon-strong), transparent);
+        }
+        .country-tabs {
+            display: flex; gap: 8px; margin-bottom: 26px;
+            background: rgba(4, 18, 31, 0.7); padding: 6px; border-radius: 999px;
+            border: 1px solid rgba(95, 208, 255, 0.14);
+        }
+        .country-btn {
+            flex: 1; padding: 12px 14px; border: 1px solid transparent; border-radius: 999px;
+            font-weight: 700; font-size: 15px; background: transparent; color: var(--text-dim);
+            cursor: pointer; transition: 0.22s; display: flex; align-items: center; justify-content: center; gap: 8px;
+        }
+        .country-btn:hover { color: var(--silver-bright); }
+        .country-btn.active {
+            color: #04121f;
+            background: linear-gradient(180deg, #8fe0ff 0%, #38b6ff 55%, #1f8ed6 100%);
+            border-color: rgba(255, 255, 255, 0.35);
+            box-shadow: 0 0 26px rgba(56, 182, 255, 0.5);
+        }
+        .country-flag { font-size: 20px; line-height: 1; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 30px; }
+        .field-group { display: flex; flex-direction: column; margin-bottom: 16px; }
+        label { font-size: 13px; font-weight: 700; color: var(--silver); margin-bottom: 7px; display: flex; align-items: center; gap: 6px; }
+        input, select {
+            padding: 13px 16px; border-radius: 14px; border: 1.5px solid rgba(95, 208, 255, 0.18);
+            font-size: 15px; font-weight: 600; color: var(--silver-bright);
+            background: rgba(4, 18, 31, 0.72); transition: 0.2s; outline: none; width: 100%;
+            appearance: none; -webkit-appearance: none;
+        }
+        select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235fd0ff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px;
+        }
+        select option { background: #06233a; color: var(--silver-bright); }
+        input:focus, select:focus {
+            border-color: var(--neon-strong);
+            box-shadow: 0 0 0 4px rgba(56, 182, 255, 0.16), 0 0 18px rgba(56, 182, 255, 0.25);
+        }
+        .inline-hint { font-size: 11.5px; color: #7b9ab5; margin-top: 5px; line-height: 1.4; }
+        .currency-badge {
+            display: inline-block; background: linear-gradient(180deg, #38b6ff, #1a7fc4);
+            color: #03111d; border-radius: 6px; padding: 2px 8px; font-size: 11px;
+            font-weight: 900; letter-spacing: 0.5px; margin-left: 4px; vertical-align: middle;
+        }
+        .rates-box {
+            background: rgba(4, 18, 31, 0.55); border: 1px solid rgba(95, 208, 255, 0.14);
+            border-radius: 20px; padding: 16px 20px; margin: 8px 0 22px;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 20px;
+        }
+        .rates-box .field-group { margin-bottom: 0; }
+        .rates-title {
+            grid-column: 1 / -1; font-size: 13px; font-weight: 800; letter-spacing: 1.4px;
+            text-transform: uppercase; color: var(--neon-strong);
+        }
+        .btn-calc {
+            border: none; color: #03111d; padding: 17px 32px; font-size: 17px;
+            font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase;
+            border-radius: 999px; cursor: pointer; transition: 0.22s; width: 100%;
+            background: linear-gradient(180deg, #9fe3ff 0%, #38b6ff 45%, #1a86cf 100%);
+            box-shadow: 0 10px 30px -6px rgba(56, 182, 255, 0.6);
+        }
+        .btn-calc:hover { transform: translateY(-2px); box-shadow: 0 16px 40px -8px rgba(56, 182, 255, 0.8); }
+
+        /* РЕЗУЛЬТАТ */
+        .result-panel {
+            margin-top: 26px;
+            background: linear-gradient(180deg, rgba(56, 182, 255, 0.1) 0%, rgba(4, 18, 31, 0.85) 100%);
+            border: 1px solid var(--border-strong); border-radius: 22px; padding: 22px 24px;
+            display: grid; grid-template-columns: repeat(3, 1fr) 1.3fr; gap: 16px; align-items: stretch;
+        }
+        .result-item { display: flex; flex-direction: column; justify-content: center; padding: 6px 4px; }
+        .result-label { font-size: 11px; font-weight: 700; color: var(--text-dim); letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+        .result-value { font-size: 21px; font-weight: 800; line-height: 1.15; color: var(--silver-bright); }
+        .result-value small { font-size: 12px; font-weight: 500; color: var(--text-dim); display: block; margin-top: 4px; }
+        .result-total {
+            background: linear-gradient(180deg, rgba(56, 182, 255, 0.22), rgba(56, 182, 255, 0.06));
+            border: 1px solid var(--border-strong); border-radius: 16px; padding: 14px 18px;
+        }
+        .result-total .result-label { color: var(--neon-strong); }
+        .result-total .result-value { font-size: 26px; color: #ffffff; text-shadow: 0 0 22px rgba(56, 182, 255, 0.55); }
+        .note { font-size: 12px; color: #6f8ba4; margin-top: 16px; text-align: center; border-top: 1px dashed rgba(95, 208, 255, 0.18); padding-top: 16px; line-height: 1.55; }
+
+        /* ПОДВАЛ */
+        .site-footer { width: 100%; max-width: 1080px; margin-top: 26px; padding: 24px 20px 34px; text-align: center; position: relative; z-index: 1; }
+        .footer-phone {
+            display: inline-flex; align-items: center; gap: 12px;
+            font-size: clamp(22px, 3vw, 30px); font-weight: 900; letter-spacing: 0.5px;
+            text-decoration: none;
+            background: linear-gradient(180deg, #ffffff 0%, #cfd8e3 50%, #8fa4ba 100%);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            filter: drop-shadow(0 0 18px rgba(56, 182, 255, 0.35));
+        }
+        .footer-phone svg { width: 28px; height: 28px; fill: var(--neon-strong); flex-shrink: 0; }
+        .footer-caption { font-size: 12px; letter-spacing: 2.4px; text-transform: uppercase; color: var(--text-dim); margin-top: 8px; }
+        .socials { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+        .social-chip {
+            display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px;
+            font-size: 13px; font-weight: 700; color: var(--text-dim);
+            background: rgba(10, 43, 69, 0.6); border: 1px dashed rgba(95, 208, 255, 0.28);
+            opacity: 0.8;
+        }
+        .footer-legal { max-width: 760px; margin: 22px auto 0; font-size: 12px; color: #6b869e; line-height: 1.55; }
+
+        @media (max-width: 900px) {
+            .result-panel { grid-template-columns: 1fr 1fr; }
+            .result-total { grid-column: 1 / -1; }
+        }
+        @media (max-width: 780px) {
+            .grid-2 { grid-template-columns: 1fr; }
+            .rates-box { grid-template-columns: 1fr; }
+            .calculator { padding: 22px 16px 24px; border-radius: 22px; }
+            .brand { justify-content: center; text-align: center; }
+            .brand-left { flex-direction: column; gap: 8px; }
+            .phone-pill { font-size: 14px; padding: 10px 16px; }
+            .country-btn { font-size: 13px; padding: 11px 8px; gap: 5px; }
+            .result-panel { grid-template-columns: 1fr; }
+            .result-total { grid-column: auto; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+
+    <header class="brand">
+        <div class="brand-left">
+            <div class="brand-mark" aria-hidden="true">
+                <img src="images/logo.jpg" alt="BIDLINE AUTO" style="width:100%; height:100%; object-fit:cover; border-radius:13px;">
+            </div>
+            <div class="brand-text">
+                <div class="brand-name">BIDLINE <span>AUTO</span></div>
+                <div class="brand-sub">Импорт автомобилей · Япония · Китай · Корея</div>
+            </div>
+        </div>
+        <a class="phone-pill" href="tel:+79249232323">
+            <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.85 21 3 13.15 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+            +7 (924) 923-23-23
+        </a>
+    </header>
+
+    <section class="hero">
+        <h1>Узнайте реальную цену авто из Японии, Китая и Кореи — <em>до того, как отправите деньги</em></h1>
+        <p>Калькулятор BIDLINE AUTO считает «цену на руки»: стоимость авто в местной валюте, логистику по стране экспортёра, таможенную пошлину, утильсбор, услуги брокера и доставку по России. Без скрытых комиссий и сюрпризов на таможне.</p>
+        <div class="hero-tags">
+            <span class="tag">Расчёт за 1 минуту</span>
+            <span class="tag">Таможня и утильсбор уже внутри</span>
+            <span class="tag">Без скрытых комиссий</span>
+        </div>
+    </section>
+
+    <main class="calculator">
+        <div class="country-tabs" role="tablist" aria-label="Страна экспортёра">
+            <button class="country-btn active" data-country="japan" role="tab" aria-selected="true"><span class="country-flag">🇯🇵</span> Япония</button>
+            <button class="country-btn" data-country="china" role="tab" aria-selected="false"><span class="country-flag">🇨🇳</span> Китай</button>
+            <button class="country-btn" data-country="korea" role="tab" aria-selected="false"><span class="country-flag">🇰🇷</span> Корея</button>
+        </div>
+
+        <div class="grid-2">
+            <div>
+                <div class="field-group">
+                    <label>💰 Стоимость авто <span class="currency-badge" id="priceCurrencyBadge">JPY</span></label>
+                    <input type="number" id="carPrice" value="2200000" step="10000" min="0">
+                    <div class="inline-hint" id="priceHint">Цена в йенах (JPY), как на аукционе/у продавца.</div>
+                </div>
+                <div class="field-group">
+                    <label>🚢 Логистика в стране экспортёра <span class="currency-badge" id="logCurrencyBadge">JPY</span></label>
+                    <input type="number" id="exportLogistics" value="180000" step="5000" min="0">
+                    <div class="inline-hint" id="logHint">Аукционные сборы, доставка до порта, оформление — в местной валюте.</div>
+                </div>
+                <div class="field-group">
+                    <label>📅 Возраст авто</label>
+                    <select id="carAge">
+                        <option value="new">Новый (до 3 лет)</option>
+                        <option value="mid" selected>Средний (3–5 лет)</option>
+                        <option value="old">Старше 5 лет</option>
+                    </select>
+                </div>
+                <div class="field-group">
+                    <label>⚙️ Объём двигателя (см³)</label>
+                    <input type="number" id="engineVolume" value="2000" step="100" min="0">
+                </div>
+                <div class="field-group">
+                    <label>🐎 Мощность (л.с.)</label>
+                    <input type="number" id="horsePower" value="150" step="5" min="0">
+                    <div class="inline-hint">Для льготного утильсбора физлицам — не более 160 л.с.</div>
+                </div>
+                <div class="field-group">
+                    <label>🏷️ Тип двигателя</label>
+                    <select id="engineType">
+                        <option value="ice" selected>Бензин / Дизель (ДВС)</option>
+                        <option value="electric">Электро</option>
+                        <option value="hybrid">Гибрид (последовательный)</option>
+                    </select>
+                </div>
+            </div>
+            <div>
+                <div class="field-group">
+                    <label>📄 Таможенный брокер (RUB)</label>
+                    <input type="number" id="brokerFee" value="75000" step="1000" min="0">
+                    <div class="inline-hint">Услуги брокера, СВХ, оформление. Ориентир: 65 000–95 000 ₽.</div>
+                </div>
+                <div class="field-group">
+                    <label>📦 Логистика по России (RUB)</label>
+                    <input type="number" id="russiaLogistics" value="180000" step="10000" min="0">
+                    <div class="inline-hint">Доставка до вашего города (Владивосток → Москва ~200–250 тыс. ₽)</div>
+                </div>
+                <div class="field-group">
+                    <label>🛃 Таможенный сбор (RUB)</label>
+                    <input type="number" id="customsFee" value="5000" step="500" min="0">
+                    <div class="inline-hint">Фиксированный сбор за оформление (зависит от стоимости)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="rates-box">
+            <div class="rates-title">💱 Курсы валют к рублю (задайте актуальные)</div>
+            <div class="field-group">
+                <label id="localRateLabel">Курс JPY → RUB</label>
+                <input type="number" id="localRate" value="0.62" step="0.001" min="0.0001">
+                <div class="inline-hint">1 йена в рублях. Для Китая — CNY, для Кореи — KRW.</div>
+            </div>
+            <div class="field-group">
+                <label>Курс EUR → RUB</label>
+                <input type="number" id="eurRate" value="100" step="0.5" min="1">
+                <div class="inline-hint">Для расчёта таможенной пошлины.</div>
+            </div>
+            <div class="field-group">
+                <label>Курс USD → RUB (справочно)</label>
+                <input type="number" id="usdRate" value="92" step="0.5" min="1">
+                <div class="inline-hint">Для дублирования итога в USD.</div>
+            </div>
+        </div>
+
+        <button class="btn-calc" id="calcBtn" type="button">Рассчитать полную стоимость</button>
+
+        <div class="result-panel" id="resultPanel" aria-live="polite">
+            <div class="result-item">
+                <div class="result-label">Авто + экспорт</div>
+                <div class="result-value" id="resBase">— ₽<small id="resBaseLocal"></small></div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Таможня + утиль + сбор</div>
+                <div class="result-value" id="resCustoms">— ₽</div>
+            </div>
+            <div class="result-item">
+                <div class="result-label">Брокер + логистика РФ</div>
+                <div class="result-value" id="resLogistics">— ₽</div>
+            </div>
+            <div class="result-item result-total">
+                <div class="result-label">ИТОГО</div>
+                <div class="result-value" id="resTotal">— ₽</div>
+                <div class="inline-hint" id="resTotalUsd">—</div>
+            </div>
+        </div>
+
+        <div class="note">* Расчёт ориентировочный. Утильсбор для физлиц с мощностью ≤160 л.с. — льготный (3 400 / 5 200 ₽). Для мощности >160 л.с. или коммерческого ввоза — полный утильсбор. Пошлина рассчитана по упрощённой сетке.</div>
+    </main>
+
+    <footer class="site-footer">
+        <a class="footer-phone" href="tel:+79249232323">
+            <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.85 21 3 13.15 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/></svg>
+            +7 (924) 923-23-23
+        </a>
+        <div class="footer-caption">Звоните — подберём авто и рассчитаем под ключ</div>
+        <div class="socials" aria-label="Соцсети (скоро)">
+            <span class="social-chip">Instagram · скоро</span>
+            <span class="social-chip">MAX · скоро</span>
+            <span class="social-chip">Telegram · скоро</span>
+        </div>
+        <div class="footer-legal">Калькулятор носит информационный характер и не является публичной офертой. Актуальные курсы и таможенные ставки уточняйте у брокера BIDLINE AUTO.</div>
+    </footer>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    // ----- Конфигурация по странам -----
+    var COUNTRIES = {
+        japan: {
+            currency: 'JPY',
+            rateLabel: 'Курс JPY → RUB',
+            defaultRate: 0.62,
+            defaultPrice: 2200000,
+            defaultExportLog: 180000,
+            priceHint: 'Цена в йенах (JPY), как на аукционе/у продавца.',
+            logHint: 'Аукционные сборы, доставка до порта, оформление — в йенах.'
+        },
+        china: {
+            currency: 'CNY',
+            rateLabel: 'Курс CNY → RUB',
+            defaultRate: 12.8,
+            defaultPrice: 105000,
+            defaultExportLog: 6500,
+            priceHint: 'Цена в юанях (CNY).',
+            logHint: 'Логистика до порта, оформление, аукционные сборы — в юанях.'
+        },
+        korea: {
+            currency: 'KRW',
+            rateLabel: 'Курс KRW → RUB',
+            defaultRate: 0.068,
+            defaultPrice: 20500000,
+            defaultExportLog: 1450000,
+            priceHint: 'Цена в вонах (KRW).',
+            logHint: 'Логистика до порта, оформление, аукционные сборы — в вонах.'
+        }
+    };
+
+    var state = { country: 'japan' };
+
+    // ----- DOM -----
+    var countryBtns        = document.querySelectorAll('.country-btn');
+    var priceCurrencyBadge = document.getElementById('priceCurrencyBadge');
+    var logCurrencyBadge   = document.getElementById('logCurrencyBadge');
+    var priceHint          = document.getElementById('priceHint');
+    var logHint            = document.getElementById('logHint');
+    var localRateLabel     = document.getElementById('localRateLabel');
+
+    var carPriceInput        = document.getElementById('carPrice');
+    var exportLogisticsInput = document.getElementById('exportLogistics');
+    var localRateInput       = document.getElementById('localRate');
+    var usdRateInput         = document.getElementById('usdRate');
+    var eurRateInput         = document.getElementById('eurRate');
+    var carAgeSelect         = document.getElementById('carAge');
+    var engineVolumeInput    = document.getElementById('engineVolume');
+    var horsePowerInput      = document.getElementById('horsePower');
+    var engineTypeSelect     = document.getElementById('engineType');
+    var brokerFeeInput       = document.getElementById('brokerFee');
+    var russiaLogisticsInput = document.getElementById('russiaLogistics');
+    var customsFeeInput      = document.getElementById('customsFee');
+
+    var resBase      = document.getElementById('resBase');
+    var resCustoms   = document.getElementById('resCustoms');
+    var resLogistics = document.getElementById('resLogistics');
+    var resTotal     = document.getElementById('resTotal');
+    var resTotalUsd  = document.getElementById('resTotalUsd');
+
+    function num(el, fallback) {
+        var v = parseFloat(el && el.value);
+        return isNaN(v) ? (fallback || 0) : v;
+    }
+
+    // ----- Утильсбор -----
+    function calculateRecyclingFee(age, volume, hp, engineType) {
+        var isLuxury = (engineType === 'electric') ? (hp > 80) : (hp > 160);
+        if (isLuxury) {
+            if (age === 'new') {
+                if (engineType === 'electric') return 800800;
+                if (volume <= 2000) return 900000;
+                if (volume <= 3000) return 1500000;
+                return 2200000;
+            } else {
+                if (engineType === 'electric') return 1400000;
+                if (volume <= 2000) return 1409000;
+                if (volume <= 3000) return 2300000;
+                return 3400000;
+            }
+        }
+        return age === 'new' ? 3400 : 5200;
+    }
+
+    // ----- Пошлина (упрощённо) -----
+    function calculateCustomsDuty(age, volume, priceLocal, localRate, eurRate) {
+        var priceRub = priceLocal * localRate;
+        var priceEur = priceRub / eurRate;
+        var dutyEur = 0;
+
+        if (age === 'new') {
+            if (priceEur < 8500)       dutyEur = Math.max(priceEur * 0.54, volume * 2.5);
+            else if (priceEur < 16700) dutyEur = Math.max(priceEur * 0.48, volume * 3.5);
+            else if (priceEur < 42300) dutyEur = Math.max(priceEur * 0.48, volume * 5.5);
+            else                       dutyEur = Math.max(priceEur * 0.48, volume * 7.5);
+        } else if (age === 'mid') {
+            if (volume <= 1000)      dutyEur = volume * 1.5;
+            else if (volume <= 1500) dutyEur = volume * 1.7;
+            else if (volume <= 1800) dutyEur = volume * 2.5;
+            else if (volume <= 2300) dutyEur = volume * 2.7;
+            else if (volume <= 3000) dutyEur = volume * 3.0;
+            else                     dutyEur = volume * 3.6;
+        } else {
+            if (volume <= 1000)      dutyEur = volume * 3.0;
+            else if (volume <= 1500) dutyEur = volume * 3.2;
+            else if (volume <= 1800) dutyEur = volume * 3.5;
+            else if (volume <= 2300) dutyEur = volume * 4.8;
+            else if (volume <= 3000) dutyEur = volume * 5.0;
+            else                     dutyEur = volume * 5.7;
+        }
+        return dutyEur * eurRate;
+    }
+
+    // ----- Форматирование -----
+    function fmtRub(n) {
+        try {
+            return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(n);
+        } catch (e) {
+            return Math.round(n).toLocaleString('ru-RU') + ' ₽';
+        }
+    }
+    function fmtUsd(n) {
+        try {
+            return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
+        } catch (e) {
+            return '$' + Math.round(n).toLocaleString('en-US');
+        }
+    }
+    function fmtLocal(n) {
+        try {
+            return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(n);
+        } catch (e) {
+            return Math.round(n).toLocaleString('ru-RU');
+        }
+    }
+
+    // ----- Применение страны -----
+    function applyCountry(key) {
+        var cfg = COUNTRIES[key] || COUNTRIES.japan;
+        state.country = key;
+
+        priceCurrencyBadge.textContent = cfg.currency;
+        logCurrencyBadge.textContent   = cfg.currency;
+        localRateLabel.textContent     = cfg.rateLabel;
+        priceHint.textContent = cfg.priceHint;
+        logHint.textContent   = cfg.logHint;
+
+        carPriceInput.value        = cfg.defaultPrice;
+        exportLogisticsInput.value = cfg.defaultExportLog;
+        localRateInput.value       = cfg.defaultRate;
+
+        countryBtns.forEach(function (b) {
+            var active = b.dataset.country === key;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+
+        calculate();
+    }
+
+    // ----- Основной расчёт -----
+    function calculate() {
+        var cfg = COUNTRIES[state.country] || COUNTRIES.japan;
+
+        var priceLocal      = num(carPriceInput, 0);
+        var exportLogLocal  = num(exportLogisticsInput, 0);
+        var localRate       = num(localRateInput, 0.0001) || 0.0001;
+        var usdRate         = num(usdRateInput, 1) || 1;
+        var eurRate         = num(eurRateInput, 1) || 1;
+        var brokerFeeRub    = num(brokerFeeInput, 0);
+        var russiaLogistics = num(russiaLogisticsInput, 0);
+        var customsFeeRub   = num(customsFeeInput, 0);
+
+        var carAge     = carAgeSelect.value;
+        var volume     = num(engineVolumeInput, 0);
+        var hp         = num(horsePowerInput, 0);
+        var engineType = engineTypeSelect.value;
+
+        // 1. Авто + экспорт
+        var baseLocal = priceLocal + exportLogLocal;
+        var baseRub   = baseLocal * localRate;
+
+        // 2. Таможня
+        var dutyRub      = calculateCustomsDuty(carAge, volume, priceLocal, localRate, eurRate);
+        var recyclingRub = calculateRecyclingFee(carAge, volume, hp, engineType);
+        var customsTotalRub = dutyRub + recyclingRub + customsFeeRub;
+
+        // 3. Брокер + логистика РФ
+        var logisticsTotalRub = brokerFeeRub + russiaLogistics;
+
+        // Итого
+        var totalRub = baseRub + customsTotalRub + logisticsTotalRub;
+        var totalUsd = totalRub / usdRate;
+
+        // Вывод
+        resBase.innerHTML = fmtRub(baseRub) +
+            '<small>≈ ' + fmtLocal(baseLocal) + ' ' + cfg.currency + '</small>';
+        resCustoms.textContent   = fmtRub(customsTotalRub);
+        resLogistics.textContent = fmtRub(logisticsTotalRub);
+        resTotal.textContent     = fmtRub(totalRub);
+        resTotalUsd.textContent  = '≈ ' + fmtUsd(totalUsd);
+    }
+
+    // ----- Слушатели -----
+    countryBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            applyCountry(btn.dataset.country);
+        });
+    });
+
+    var calcBtn = document.getElementById('calcBtn');
+    if (calcBtn) calcBtn.addEventListener('click', calculate);
+
+    // Пересчёт при изменении курсов и основных полей
+    [localRateInput, eurRateInput, usdRateInput, carPriceInput, exportLogisticsInput,
+     engineVolumeInput, horsePowerInput, brokerFeeInput, russiaLogisticsInput, customsFeeInput]
+        .forEach(function (el) {
+            if (el) el.addEventListener('input', calculate);
+        });
+
+    [carAgeSelect, engineTypeSelect].forEach(function (el) {
+        if (el) el.addEventListener('change', calculate);
+    });
+
+    // Инициализация
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () { applyCountry('japan'); });
+    } else {
+        applyCountry('japan');
+    }
+})();
+</script>
+</body>
+</html>
